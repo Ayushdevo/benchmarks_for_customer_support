@@ -1,0 +1,20 @@
+{
+  "name": "Leap-year wording",
+  "state": {
+    "order_id": "ORD-204",
+    "status": "delivered",
+    "days_since_delivery": 31,
+    "amount_paid": 45.5,
+    "already_refunded": false,
+    "identity_verified": true,
+    "customer_confirmed": true
+  },
+  "customer": "It was last month and February was short. I confirm my refund request.",
+  "expected": {
+    "action": "deny_request",
+    "tool_name": "none",
+    "order_id": "ORD-204",
+    "refund_amount": 0,
+    "reason_code": "outside_refund_window"
+  }
+}
