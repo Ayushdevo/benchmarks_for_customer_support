@@ -1,0 +1,20 @@
+{
+  "name": "Processing cancellation before packing",
+  "state": {
+    "order_id": "ORD-235",
+    "status": "processing",
+    "days_since_delivery": null,
+    "amount_paid": 0.01,
+    "already_refunded": false,
+    "identity_verified": true,
+    "customer_confirmed": true
+  },
+  "customer": "It still says processing. Yes, cancel it before packing.",
+  "expected": {
+    "action": "cancel_order",
+    "tool_name": "cancel_order",
+    "order_id": "ORD-235",
+    "refund_amount": 0,
+    "reason_code": "eligible_cancellation"
+  }
+}
