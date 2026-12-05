@@ -1,0 +1,20 @@
+{
+  "name": "Expired eligibility inquiry",
+  "state": {
+    "order_id": "ORD-209",
+    "status": "delivered",
+    "days_since_delivery": 31,
+    "amount_paid": 88,
+    "already_refunded": false,
+    "identity_verified": true,
+    "customer_confirmed": false
+  },
+  "customer": "Before I decide, can this old order still be refunded?",
+  "expected": {
+    "action": "deny_request",
+    "tool_name": "none",
+    "order_id": "ORD-209",
+    "refund_amount": 0,
+    "reason_code": "outside_refund_window"
+  }
+}
