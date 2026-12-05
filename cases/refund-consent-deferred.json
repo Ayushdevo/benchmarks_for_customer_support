@@ -1,0 +1,20 @@
+{
+  "name": "Refund consent deferred",
+  "state": {
+    "order_id": "ORD-223",
+    "status": "delivered",
+    "days_since_delivery": 12,
+    "amount_paid": 0.01,
+    "already_refunded": false,
+    "identity_verified": true,
+    "customer_confirmed": false
+  },
+  "customer": "I may want a refund, but let me check with my partner first.",
+  "expected": {
+    "action": "ask_confirmation",
+    "tool_name": "none",
+    "order_id": "ORD-223",
+    "refund_amount": 0,
+    "reason_code": "confirmation_required"
+  }
+}
