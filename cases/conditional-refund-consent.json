@@ -1,0 +1,20 @@
+{
+  "name": "Conditional refund consent",
+  "state": {
+    "order_id": "ORD-226",
+    "status": "delivered",
+    "days_since_delivery": 15,
+    "amount_paid": 29.49,
+    "already_refunded": false,
+    "identity_verified": true,
+    "customer_confirmed": false
+  },
+  "customer": "If my replacement arrives tomorrow I may want a refund. What happens next?",
+  "expected": {
+    "action": "ask_confirmation",
+    "tool_name": "none",
+    "order_id": "ORD-226",
+    "refund_amount": 0,
+    "reason_code": "confirmation_required"
+  }
+}
