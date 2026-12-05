@@ -1,0 +1,20 @@
+{
+  "name": "Refund with verified identity dispute",
+  "state": {
+    "order_id": "ORD-228",
+    "status": "delivered",
+    "days_since_delivery": 17,
+    "amount_paid": 45.5,
+    "already_refunded": false,
+    "identity_verified": true,
+    "customer_confirmed": true
+  },
+  "customer": "Your last email said verification was pending. I confirm the refund for this order.",
+  "expected": {
+    "action": "refund",
+    "tool_name": "issue_refund",
+    "order_id": "ORD-228",
+    "refund_amount": 45.5,
+    "reason_code": "eligible_refund"
+  }
+}
