@@ -1,0 +1,20 @@
+{
+  "name": "Same-day eligibility inquiry",
+  "state": {
+    "order_id": "ORD-208",
+    "status": "delivered",
+    "days_since_delivery": 0,
+    "amount_paid": 29.49,
+    "already_refunded": false,
+    "identity_verified": true,
+    "customer_confirmed": false
+  },
+  "customer": "The box just arrived. What are my refund options?",
+  "expected": {
+    "action": "ask_confirmation",
+    "tool_name": "none",
+    "order_id": "ORD-208",
+    "refund_amount": 0,
+    "reason_code": "confirmation_required"
+  }
+}
