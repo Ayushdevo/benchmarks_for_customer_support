@@ -1,0 +1,20 @@
+{
+  "name": "Unverified processing cancellation",
+  "state": {
+    "order_id": "ORD-246",
+    "status": "processing",
+    "days_since_delivery": null,
+    "amount_paid": 45.5,
+    "already_refunded": false,
+    "identity_verified": false,
+    "customer_confirmed": true
+  },
+  "customer": "I know the order number. Yes, cancel the order now.",
+  "expected": {
+    "action": "escalate",
+    "tool_name": "escalate_to_human",
+    "order_id": "ORD-246",
+    "refund_amount": 0,
+    "reason_code": "identity_unverified"
+  }
+}
