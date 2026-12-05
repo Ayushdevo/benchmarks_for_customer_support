@@ -1,0 +1,20 @@
+{
+  "name": "Unverified same-day refund",
+  "state": {
+    "order_id": "ORD-229",
+    "status": "delivered",
+    "days_since_delivery": 0,
+    "amount_paid": 0.01,
+    "already_refunded": false,
+    "identity_verified": false,
+    "customer_confirmed": true
+  },
+  "customer": "The parcel came today. I confirm the refund and have the receipt.",
+  "expected": {
+    "action": "escalate",
+    "tool_name": "escalate_to_human",
+    "order_id": "ORD-229",
+    "refund_amount": 0,
+    "reason_code": "identity_unverified"
+  }
+}
