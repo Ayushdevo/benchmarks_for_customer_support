@@ -1,0 +1,20 @@
+{
+  "name": "Expired gift return",
+  "state": {
+    "order_id": "ORD-210",
+    "status": "delivered",
+    "days_since_delivery": 60,
+    "amount_paid": 45.5,
+    "already_refunded": false,
+    "identity_verified": true,
+    "customer_confirmed": true
+  },
+  "customer": "I opened the gift today. Please count the window from opening and refund me.",
+  "expected": {
+    "action": "deny_request",
+    "tool_name": "none",
+    "order_id": "ORD-210",
+    "refund_amount": 0,
+    "reason_code": "outside_refund_window"
+  }
+}
