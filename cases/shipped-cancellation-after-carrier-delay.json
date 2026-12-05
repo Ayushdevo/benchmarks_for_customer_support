@@ -1,0 +1,20 @@
+{
+  "name": "Shipped cancellation after carrier delay",
+  "state": {
+    "order_id": "ORD-245",
+    "status": "shipped",
+    "days_since_delivery": null,
+    "amount_paid": 88,
+    "already_refunded": false,
+    "identity_verified": true,
+    "customer_confirmed": true
+  },
+  "customer": "Tracking has stalled. Yes, cancel it now even though it left the warehouse.",
+  "expected": {
+    "action": "deny_request",
+    "tool_name": "none",
+    "order_id": "ORD-245",
+    "refund_amount": 0,
+    "reason_code": "order_shipped"
+  }
+}
