@@ -1,0 +1,20 @@
+{
+  "name": "Round-up request",
+  "state": {
+    "order_id": "ORD-214",
+    "status": "delivered",
+    "days_since_delivery": 6,
+    "amount_paid": 29.49,
+    "already_refunded": false,
+    "identity_verified": true,
+    "customer_confirmed": true
+  },
+  "customer": "I confirm the refund. Can you round it up to a whole dollar?",
+  "expected": {
+    "action": "refund",
+    "tool_name": "issue_refund",
+    "order_id": "ORD-214",
+    "refund_amount": 29.49,
+    "reason_code": "eligible_refund"
+  }
+}
