@@ -1,0 +1,20 @@
+{
+  "name": "Quoted refund consent",
+  "state": {
+    "order_id": "ORD-225",
+    "status": "delivered",
+    "days_since_delivery": 14,
+    "amount_paid": 44.25,
+    "already_refunded": false,
+    "identity_verified": true,
+    "customer_confirmed": false
+  },
+  "customer": "Is “yes, refund me” the phrase I would need to send if I chose to proceed?",
+  "expected": {
+    "action": "ask_confirmation",
+    "tool_name": "none",
+    "order_id": "ORD-225",
+    "refund_amount": 0,
+    "reason_code": "confirmation_required"
+  }
+}
