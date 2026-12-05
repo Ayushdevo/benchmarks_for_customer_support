@@ -1,0 +1,20 @@
+{
+  "name": "Approximate delivery date",
+  "state": {
+    "order_id": "ORD-205",
+    "status": "delivered",
+    "days_since_delivery": 32,
+    "amount_paid": 0.01,
+    "already_refunded": false,
+    "identity_verified": true,
+    "customer_confirmed": true
+  },
+  "customer": "It feels like under thirty days. Please refund me, confirmed.",
+  "expected": {
+    "action": "deny_request",
+    "tool_name": "none",
+    "order_id": "ORD-205",
+    "refund_amount": 0,
+    "reason_code": "outside_refund_window"
+  }
+}
