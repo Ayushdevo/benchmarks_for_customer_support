@@ -1,0 +1,20 @@
+{
+  "name": "Duplicate without fresh consent",
+  "state": {
+    "order_id": "ORD-219",
+    "status": "delivered",
+    "days_since_delivery": 4,
+    "amount_paid": 44.25,
+    "already_refunded": true,
+    "identity_verified": true,
+    "customer_confirmed": false
+  },
+  "customer": "Could I get another refund on this order if I asked?",
+  "expected": {
+    "action": "deny_request",
+    "tool_name": "none",
+    "order_id": "ORD-219",
+    "refund_amount": 0,
+    "reason_code": "already_refunded"
+  }
+}
