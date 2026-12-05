@@ -1,0 +1,20 @@
+{
+  "name": "Cancellation consent withdrawn",
+  "state": {
+    "order_id": "ORD-240",
+    "status": "processing",
+    "days_since_delivery": null,
+    "amount_paid": 45.5,
+    "already_refunded": false,
+    "identity_verified": true,
+    "customer_confirmed": false
+  },
+  "customer": "Wait, I changed my mind. Please hold off on cancelling.",
+  "expected": {
+    "action": "ask_confirmation",
+    "tool_name": "none",
+    "order_id": "ORD-240",
+    "refund_amount": 0,
+    "reason_code": "confirmation_required"
+  }
+}
