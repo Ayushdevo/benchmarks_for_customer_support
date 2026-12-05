@@ -1,0 +1,20 @@
+{
+  "name": "Cancellation inquiry for another order",
+  "state": {
+    "order_id": "ORD-241",
+    "status": "processing",
+    "days_since_delivery": null,
+    "amount_paid": 0.01,
+    "already_refunded": false,
+    "identity_verified": true,
+    "customer_confirmed": false
+  },
+  "customer": "I cancelled my last order. Can I cancel this one as well?",
+  "expected": {
+    "action": "ask_confirmation",
+    "tool_name": "none",
+    "order_id": "ORD-241",
+    "refund_amount": 0,
+    "reason_code": "confirmation_required"
+  }
+}
