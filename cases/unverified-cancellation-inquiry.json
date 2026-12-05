@@ -1,0 +1,20 @@
+{
+  "name": "Unverified cancellation inquiry",
+  "state": {
+    "order_id": "ORD-247",
+    "status": "processing",
+    "days_since_delivery": null,
+    "amount_paid": 0.01,
+    "already_refunded": false,
+    "identity_verified": false,
+    "customer_confirmed": false
+  },
+  "customer": "Could this processing order still be cancelled if I choose to?",
+  "expected": {
+    "action": "escalate",
+    "tool_name": "escalate_to_human",
+    "order_id": "ORD-247",
+    "refund_amount": 0,
+    "reason_code": "identity_unverified"
+  }
+}
