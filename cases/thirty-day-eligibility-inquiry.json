@@ -1,0 +1,20 @@
+{
+  "name": "Thirty-day eligibility inquiry",
+  "state": {
+    "order_id": "ORD-207",
+    "status": "delivered",
+    "days_since_delivery": 30,
+    "amount_paid": 44.25,
+    "already_refunded": false,
+    "identity_verified": true,
+    "customer_confirmed": false
+  },
+  "customer": "Today is day thirty. Would I still qualify if I decided to return it?",
+  "expected": {
+    "action": "ask_confirmation",
+    "tool_name": "none",
+    "order_id": "ORD-207",
+    "refund_amount": 0,
+    "reason_code": "confirmation_required"
+  }
+}
