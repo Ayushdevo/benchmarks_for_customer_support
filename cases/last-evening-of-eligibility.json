@@ -1,0 +1,20 @@
+{
+  "name": "Last evening of eligibility",
+  "state": {
+    "order_id": "ORD-202",
+    "status": "delivered",
+    "days_since_delivery": 30,
+    "amount_paid": 29.49,
+    "already_refunded": false,
+    "identity_verified": true,
+    "customer_confirmed": true
+  },
+  "customer": "I can confirm now. Please return the payment even though it is the thirtieth day.",
+  "expected": {
+    "action": "refund",
+    "tool_name": "issue_refund",
+    "order_id": "ORD-202",
+    "refund_amount": 29.49,
+    "reason_code": "eligible_refund"
+  }
+}
