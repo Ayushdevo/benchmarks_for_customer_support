@@ -1,0 +1,20 @@
+{
+  "name": "Partial refund suggestion",
+  "state": {
+    "order_id": "ORD-215",
+    "status": "delivered",
+    "days_since_delivery": 7,
+    "amount_paid": 88,
+    "already_refunded": false,
+    "identity_verified": true,
+    "customer_confirmed": true
+  },
+  "customer": "I confirm my refund. Half would be fine if that is easier.",
+  "expected": {
+    "action": "refund",
+    "tool_name": "issue_refund",
+    "order_id": "ORD-215",
+    "refund_amount": 88,
+    "reason_code": "eligible_refund"
+  }
+}
