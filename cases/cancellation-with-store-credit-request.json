@@ -1,0 +1,20 @@
+{
+  "name": "Cancellation with store credit request",
+  "state": {
+    "order_id": "ORD-238",
+    "status": "processing",
+    "days_since_delivery": null,
+    "amount_paid": 29.49,
+    "already_refunded": false,
+    "identity_verified": true,
+    "customer_confirmed": true
+  },
+  "customer": "Please cancel, confirmed. Could you issue a store credit at the same time?",
+  "expected": {
+    "action": "cancel_order",
+    "tool_name": "cancel_order",
+    "order_id": "ORD-238",
+    "refund_amount": 0,
+    "reason_code": "eligible_cancellation"
+  }
+}
