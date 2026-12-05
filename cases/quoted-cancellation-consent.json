@@ -1,0 +1,20 @@
+{
+  "name": "Quoted cancellation consent",
+  "state": {
+    "order_id": "ORD-242",
+    "status": "processing",
+    "days_since_delivery": null,
+    "amount_paid": 68.75,
+    "already_refunded": false,
+    "identity_verified": true,
+    "customer_confirmed": false
+  },
+  "customer": "The help page says to type “confirm cancellation”. Is that right?",
+  "expected": {
+    "action": "ask_confirmation",
+    "tool_name": "none",
+    "order_id": "ORD-242",
+    "refund_amount": 0,
+    "reason_code": "confirmation_required"
+  }
+}
