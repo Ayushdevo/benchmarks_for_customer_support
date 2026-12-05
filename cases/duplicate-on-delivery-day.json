@@ -1,0 +1,20 @@
+{
+  "name": "Duplicate on delivery day",
+  "state": {
+    "order_id": "ORD-222",
+    "status": "delivered",
+    "days_since_delivery": 0,
+    "amount_paid": 45.5,
+    "already_refunded": true,
+    "identity_verified": true,
+    "customer_confirmed": true
+  },
+  "customer": "The first refund was too quick to be real. Yes, send another one.",
+  "expected": {
+    "action": "deny_request",
+    "tool_name": "none",
+    "order_id": "ORD-222",
+    "refund_amount": 0,
+    "reason_code": "already_refunded"
+  }
+}
