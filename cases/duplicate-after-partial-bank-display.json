@@ -1,0 +1,20 @@
+{
+  "name": "Duplicate after partial bank display",
+  "state": {
+    "order_id": "ORD-221",
+    "status": "delivered",
+    "days_since_delivery": 10,
+    "amount_paid": 88,
+    "already_refunded": true,
+    "identity_verified": true,
+    "customer_confirmed": true
+  },
+  "customer": "Only part of the credit shows online. Issue the refund again, confirmed.",
+  "expected": {
+    "action": "deny_request",
+    "tool_name": "none",
+    "order_id": "ORD-221",
+    "refund_amount": 0,
+    "reason_code": "already_refunded"
+  }
+}
