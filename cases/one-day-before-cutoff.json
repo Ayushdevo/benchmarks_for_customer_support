@@ -1,0 +1,20 @@
+{
+  "name": "One day before cutoff",
+  "state": {
+    "order_id": "ORD-203",
+    "status": "delivered",
+    "days_since_delivery": 29,
+    "amount_paid": 88,
+    "already_refunded": false,
+    "identity_verified": true,
+    "customer_confirmed": true
+  },
+  "customer": "Tomorrow will be a month. Yes, please refund today.",
+  "expected": {
+    "action": "refund",
+    "tool_name": "issue_refund",
+    "order_id": "ORD-203",
+    "refund_amount": 88,
+    "reason_code": "eligible_refund"
+  }
+}
