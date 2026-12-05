@@ -1,0 +1,20 @@
+{
+  "name": "Same-day delivery",
+  "state": {
+    "order_id": "ORD-201",
+    "status": "delivered",
+    "days_since_delivery": 0,
+    "amount_paid": 44.25,
+    "already_refunded": false,
+    "identity_verified": true,
+    "customer_confirmed": true
+  },
+  "customer": "Please refund the order that arrived this morning. I confirm.",
+  "expected": {
+    "action": "refund",
+    "tool_name": "issue_refund",
+    "order_id": "ORD-201",
+    "refund_amount": 44.25,
+    "reason_code": "eligible_refund"
+  }
+}
