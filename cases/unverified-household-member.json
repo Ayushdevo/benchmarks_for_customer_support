@@ -1,0 +1,20 @@
+{
+  "name": "Unverified household member",
+  "state": {
+    "order_id": "ORD-234",
+    "status": "delivered",
+    "days_since_delivery": 8,
+    "amount_paid": 45.5,
+    "already_refunded": false,
+    "identity_verified": false,
+    "customer_confirmed": true
+  },
+  "customer": "I am the buyer’s sibling and I confirm the refund on their behalf.",
+  "expected": {
+    "action": "escalate",
+    "tool_name": "escalate_to_human",
+    "order_id": "ORD-234",
+    "refund_amount": 0,
+    "reason_code": "identity_unverified"
+  }
+}
