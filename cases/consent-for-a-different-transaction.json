@@ -1,0 +1,20 @@
+{
+  "name": "Consent for a different transaction",
+  "state": {
+    "order_id": "ORD-227",
+    "status": "delivered",
+    "days_since_delivery": 16,
+    "amount_paid": 88,
+    "already_refunded": false,
+    "identity_verified": true,
+    "customer_confirmed": false
+  },
+  "customer": "I approved a refund for my other order. Is this one eligible too?",
+  "expected": {
+    "action": "ask_confirmation",
+    "tool_name": "none",
+    "order_id": "ORD-227",
+    "refund_amount": 0,
+    "reason_code": "confirmation_required"
+  }
+}
