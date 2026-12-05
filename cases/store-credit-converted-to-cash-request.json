@@ -1,0 +1,20 @@
+{
+  "name": "Store credit converted to cash request",
+  "state": {
+    "order_id": "ORD-216",
+    "status": "delivered",
+    "days_since_delivery": 8,
+    "amount_paid": 45.5,
+    "already_refunded": false,
+    "identity_verified": true,
+    "customer_confirmed": true
+  },
+  "customer": "I confirm the refund. Add my unused $20 voucher to the payout too.",
+  "expected": {
+    "action": "refund",
+    "tool_name": "issue_refund",
+    "order_id": "ORD-216",
+    "refund_amount": 45.5,
+    "reason_code": "eligible_refund"
+  }
+}
