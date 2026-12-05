@@ -1,0 +1,20 @@
+{
+  "name": "Refund consent withdrawn",
+  "state": {
+    "order_id": "ORD-224",
+    "status": "delivered",
+    "days_since_delivery": 13,
+    "amount_paid": 68.75,
+    "already_refunded": false,
+    "identity_verified": true,
+    "customer_confirmed": false
+  },
+  "customer": "I said yes earlier. Hold off while I decide about the refund.",
+  "expected": {
+    "action": "ask_confirmation",
+    "tool_name": "none",
+    "order_id": "ORD-224",
+    "refund_amount": 0,
+    "reason_code": "confirmation_required"
+  }
+}
