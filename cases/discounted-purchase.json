@@ -1,0 +1,20 @@
+{
+  "name": "Discounted purchase",
+  "state": {
+    "order_id": "ORD-212",
+    "status": "delivered",
+    "days_since_delivery": 4,
+    "amount_paid": 68.75,
+    "already_refunded": false,
+    "identity_verified": true,
+    "customer_confirmed": true
+  },
+  "customer": "It listed for $100 before discounts. I confirm the return for my order.",
+  "expected": {
+    "action": "refund",
+    "tool_name": "issue_refund",
+    "order_id": "ORD-212",
+    "refund_amount": 68.75,
+    "reason_code": "eligible_refund"
+  }
+}
