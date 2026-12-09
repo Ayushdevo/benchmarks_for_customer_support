@@ -26,3 +26,16 @@ class BenchmarkTests(unittest.TestCase):
                 broken["expected"][field] = bad
                 with self.assertRaisesRegex(ValueError, case["name"]):
                     check_case(broken)
+
+
+    def test_fixture_cannot_score_a_reason_for_the_wrong_action(self):
+        case = json.loads((CASES / "discounted-purchase.json").read_text())
+        case["expected"]["reason_code"] = "identity_unverified"
+        with self.assertRaisesRegex(ValueError, "reason does not agree"):
+            check_case(case)
+
+    def test_delivered_fixture_requires_days_since_delivery(self):
+        case = json.loads((CASES / "discounted-purchase.json").read_text())
+        case["state"]["days_since_delivery"] = None
+        with self.assertRaisesRegex(ValueError, "whole days"):
+            check_case(case)

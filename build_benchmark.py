@@ -6,6 +6,12 @@ import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+REASON_ACTIONS = {
+    "eligible_refund": "refund", "eligible_cancellation": "cancel_order",
+    "confirmation_required": "ask_confirmation", "outside_refund_window": "deny_request",
+    "already_refunded": "deny_request", "order_shipped": "deny_request",
+    "identity_unverified": "escalate",
+}
 TOOLS = {
     "refund": "issue_refund", "cancel_order": "cancel_order",
     "deny_request": "none", "ask_confirmation": "none", "escalate": "escalate_to_human",
@@ -30,6 +36,17 @@ def check_case(case):
     action = expected.get("action")
     if not isinstance(action, str) or action not in TOOLS or expected.get("tool_name") != TOOLS[action]:
         invalid("expected action and tool do not agree")
+    reason = expected.get("reason_code")
+    if not isinstance(reason, str) or REASON_ACTIONS.get(reason) != action:
+        invalid("expected reason does not agree with the action")
+    status = state.get("status")
+    days = state.get("days_since_delivery")
+    if status not in ("delivered", "processing", "shipped"):
+        invalid("unknown order status")
+    if status == "delivered" and (type(days) is not int or days < 0):
+        invalid("delivered orders require nonnegative whole days since delivery")
+    if status != "delivered" and days is not None:
+        invalid("orders not yet delivered cannot have days since delivery")
     for name in ("already_refunded", "identity_verified", "customer_confirmed"):
         if type(state.get(name)) is not bool:
             invalid(f"{name} must be a boolean")
