@@ -2,9 +2,48 @@
 import argparse
 import ast
 import json
+import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+TOOLS = {
+    "refund": "issue_refund", "cancel_order": "cancel_order",
+    "deny_request": "none", "ask_confirmation": "none", "escalate": "escalate_to_human",
+}
+
+
+def check_case(case):
+    """Fail before export if a fixture would teach or score an incoherent decision."""
+    def invalid(problem):
+        raise ValueError(f"{case.get('name', '<unnamed case>') if isinstance(case, dict) else '<case>'}: {problem}")
+
+    if not isinstance(case, dict) or not all(isinstance(case.get(k), str) and case[k].strip()
+                                              for k in ("name", "customer")):
+        invalid("name and customer message must be nonblank strings")
+    state, expected = case.get("state"), case.get("expected")
+    if not isinstance(state, dict) or not isinstance(expected, dict):
+        invalid("state and expected must be objects")
+    if not isinstance(state.get("order_id"), str) or not state["order_id"].strip():
+        invalid("order ID must be a nonblank string")
+    if expected.get("order_id") != state["order_id"]:
+        invalid("expected order ID does not match state")
+    action = expected.get("action")
+    if not isinstance(action, str) or action not in TOOLS or expected.get("tool_name") != TOOLS[action]:
+        invalid("expected action and tool do not agree")
+    for name in ("already_refunded", "identity_verified", "customer_confirmed"):
+        if type(state.get(name)) is not bool:
+            invalid(f"{name} must be a boolean")
+    for name, value in (("amount_paid", state.get("amount_paid")), ("refund_amount", expected.get("refund_amount"))):
+        try:
+            valid = type(value) in (int, float) and math.isfinite(value) and value >= 0
+        except OverflowError:
+            valid = False
+        if not valid:
+            invalid(f"{name} must be a finite nonnegative number")
+    amount = state["amount_paid"] if action == "refund" else 0
+    if expected["refund_amount"] != amount:
+        invalid("expected refund amount does not agree with the action")
+
 
 
 def build():
@@ -31,6 +70,8 @@ def build():
         raise ValueError("No supplemental cases found")
     for path in paths:
         cases.append(json.loads(path.read_text(encoding="utf-8")))
+    for case in cases:
+        check_case(case)
     for key in ("name", "order_id"):
         values = [c["name"] if key == "name" else c["state"][key] for c in cases]
         if len(set(values)) != len(values):
