@@ -39,3 +39,11 @@ class BenchmarkTests(unittest.TestCase):
         case["state"]["days_since_delivery"] = None
         with self.assertRaisesRegex(ValueError, "whole days"):
             check_case(case)
+
+
+    def test_summary_action_counts_add_to_number_of_fixtures(self):
+        from build_benchmark import checked_inputs, coverage_summary
+        summary = coverage_summary(checked_inputs()[-1])
+        self.assertGreater(summary["cases"], 10)
+        self.assertEqual(summary["cases"], sum(summary["actions"].values()))
+        self.assertEqual(summary["cases"], sum(summary["reasons"].values()))

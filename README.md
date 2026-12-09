@@ -1,1 +1,7 @@
 GITHUB TO KAGGLE BENCHS CONNECTOR
+
+## Inspect and build locally
+
+Run `python build_benchmark.py --check` to validate the cases and see the expected action and reason breakdown. This does not invoke a model. Run `python build_benchmark.py benchmark.ipynb` to export a self-contained Kaggle notebook. Use a new filename; the exporter refuses to overwrite existing notebooks.
+
+Run `python -m unittest -v` for the local exporter and fixture checks.

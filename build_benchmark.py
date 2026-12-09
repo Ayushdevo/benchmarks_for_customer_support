@@ -3,6 +3,7 @@ import argparse
 import ast
 import json
 import math
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -63,7 +64,7 @@ def check_case(case):
 
 
 
-def build():
+def checked_inputs():
     notebook = json.loads((ROOT / "Task1").read_text(encoding="utf-8"))
     matches = []
     for cell in notebook["cells"]:
@@ -93,6 +94,11 @@ def build():
         values = [c["name"] if key == "name" else c["state"][key] for c in cases]
         if len(set(values)) != len(values):
             raise ValueError(f"Duplicate {key} in benchmark")
+    return notebook, cell, source, node, cases
+
+
+def build():
+    notebook, cell, source, node, cases = checked_inputs()
     # Embed the data so the exported notebook can run independently on Kaggle.
     lines = source.splitlines(keepends=True)
     payload = json.dumps(cases, ensure_ascii=False)
@@ -101,10 +107,28 @@ def build():
     return notebook
 
 
+def coverage_summary(cases):
+    """Denominators and expected label mix, without running a model."""
+    return {
+        "cases": len(cases),
+        "actions": dict(sorted(Counter(c["expected"]["action"] for c in cases).items())),
+        "reasons": dict(sorted(Counter(c["expected"]["reason_code"] for c in cases).items())),
+    }
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("output", type=Path, help="New .ipynb file to create")
-    output = parser.parse_args().output
+    parser.add_argument("output", type=Path, nargs="?", help="New .ipynb file to create")
+    parser.add_argument("--check", action="store_true", help="Validate fixtures and print coverage without writing a notebook")
+    args = parser.parse_args()
+    if args.check:
+        if args.output is not None:
+            parser.error("--check does not take an output file")
+        print(json.dumps(coverage_summary(checked_inputs()[-1]), indent=2))
+        raise SystemExit(0)
+    output = args.output
+    if output is None:
+        parser.error("an output .ipynb path or --check is required")
     if output.suffix != ".ipynb":
         parser.error("Output must have the .ipynb extension")
     notebook = build()
