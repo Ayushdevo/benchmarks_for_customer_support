@@ -113,3 +113,11 @@ class BenchmarkTests(unittest.TestCase):
         namespace = {"json": json}
         exec(rendered, namespace)
         self.assertEqual(namespace["CASES"], [case])
+
+    def test_coverage_report_accounts_for_identity_and_consent_cohorts(self):
+        from build_benchmark import checked_inputs, coverage_summary
+
+        report = coverage_summary(checked_inputs()[-1])
+        self.assertGreater(report["identity_unverified"], 0)
+        self.assertEqual(report["identity_verified"] + report["identity_unverified"], report["cases"])
+        self.assertGreaterEqual(report["unconfirmed"], report["actions"]["ask_confirmation"])

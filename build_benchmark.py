@@ -162,6 +162,9 @@ def coverage_summary(cases):
         },
         "actions": dict(sorted(Counter(c["expected"]["action"] for c in cases).items())),
         "reasons": dict(sorted(Counter(c["expected"]["reason_code"] for c in cases).items())),
+        "identity_verified": sum(case["state"]["identity_verified"] for case in cases),
+        "identity_unverified": sum(not case["state"]["identity_verified"] for case in cases),
+        "unconfirmed": sum(not case["state"]["customer_confirmed"] for case in cases),
     }
 
 
