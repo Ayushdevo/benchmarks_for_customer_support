@@ -82,6 +82,15 @@ def check_case(case):
 
 
 
+def unique_json_fields(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate JSON field: {key}")
+        result[key] = value
+    return result
+
+
 def checked_inputs():
     notebook = json.loads((ROOT / "Task1").read_text(encoding="utf-8"))
     matches = []
@@ -110,7 +119,7 @@ def checked_inputs():
         raise ValueError("No supplemental cases found")
     for path in paths:
         try:
-            case = json.loads(path.read_text(encoding="utf-8"))
+            case = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_json_fields)
             check_case(case)
         except (OSError, ValueError) as exc:
             raise ValueError(f"{path.name}: {exc}") from exc

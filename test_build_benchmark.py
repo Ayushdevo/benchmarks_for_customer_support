@@ -75,3 +75,10 @@ class BenchmarkTests(unittest.TestCase):
             with patch("build_benchmark.ROOT", root):
                 with self.assertRaisesRegex(ValueError, "bad-fixture.json"):
                     checked_inputs()
+
+    def test_duplicate_expected_fields_are_not_silently_overwritten(self):
+        from build_benchmark import unique_json_fields
+
+        with self.assertRaisesRegex(ValueError, "Duplicate JSON field: action"):
+            json.loads('{"expected":{"action":"refund","action":"escalate"}}',
+                       object_pairs_hook=unique_json_fields)
