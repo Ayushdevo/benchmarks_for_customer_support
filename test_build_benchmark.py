@@ -121,3 +121,13 @@ class BenchmarkTests(unittest.TestCase):
         self.assertGreater(report["identity_unverified"], 0)
         self.assertEqual(report["identity_verified"] + report["identity_unverified"], report["cases"])
         self.assertGreaterEqual(report["unconfirmed"], report["actions"]["ask_confirmation"])
+
+    def test_json_export_contains_the_same_validated_cases_as_the_notebook(self):
+        import subprocess
+        import sys
+        from build_benchmark import checked_inputs
+
+        runner = CASES.parent / "build_benchmark.py"
+        result = subprocess.run([sys.executable, str(runner), "--cases-json"],
+                                capture_output=True, check=True)
+        self.assertEqual(json.loads(result.stdout), checked_inputs()[-1])

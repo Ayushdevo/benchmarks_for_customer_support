@@ -172,7 +172,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, nargs="?", help="New .ipynb file to create")
     parser.add_argument("--check", action="store_true", help="Validate fixtures and print coverage without writing a notebook")
+    parser.add_argument("--cases-json", action="store_true", help="Print the validated cases for external evaluators")
     args = parser.parse_args()
+    if args.cases_json:
+        if args.check or args.output is not None:
+            parser.error("--cases-json is an alternative to --check or notebook output")
+        print(json.dumps(checked_inputs()[-1], ensure_ascii=False, indent=2))
+        raise SystemExit(0)
     if args.check:
         if args.output is not None:
             parser.error("--check does not take an output file")

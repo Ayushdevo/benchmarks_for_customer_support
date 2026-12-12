@@ -7,3 +7,5 @@ Run `python build_benchmark.py --check` to validate the cases and see the expect
 Run `python -m unittest -v` for the local exporter and fixture checks.
 
 The `--check` report also shows coverage of the refund window boundaries: delivery day, days 1–29, day 30, and expired deliveries. It also reports identity-verification and missing-confirmation coverage.
+
+Run `python build_benchmark.py --cases-json > cases.json` to feed the same validated cases to a separate local evaluator without generating or running a notebook.
