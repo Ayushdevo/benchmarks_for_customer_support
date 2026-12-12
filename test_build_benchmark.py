@@ -82,3 +82,11 @@ class BenchmarkTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Duplicate JSON field: action"):
             json.loads('{"expected":{"action":"refund","action":"escalate"}}',
                        object_pairs_hook=unique_json_fields)
+
+    def test_coverage_counts_distinguish_refund_window_boundaries(self):
+        from build_benchmark import checked_inputs, coverage_summary
+
+        cases = checked_inputs()[-1]
+        bands = coverage_summary(cases)["delivered_day_bands"]
+        self.assertTrue(all(count > 0 for count in bands.values()))
+        self.assertEqual(sum(bands.values()), sum(c["state"]["status"] == "delivered" for c in cases))

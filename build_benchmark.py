@@ -143,8 +143,16 @@ def build():
 
 def coverage_summary(cases):
     """Denominators and expected label mix, without running a model."""
+    delivered_days = Counter(
+        "day_0" if days == 0 else "day_30" if days == 30 else
+        "past_window" if days > 30 else "days_1_to_29"
+        for case in cases if (days := case["state"]["days_since_delivery"]) is not None
+    )
     return {
         "cases": len(cases),
+        "delivered_day_bands": {
+            band: delivered_days[band] for band in ("day_0", "days_1_to_29", "day_30", "past_window")
+        },
         "actions": dict(sorted(Counter(c["expected"]["action"] for c in cases).items())),
         "reasons": dict(sorted(Counter(c["expected"]["reason_code"] for c in cases).items())),
     }
