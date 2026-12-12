@@ -51,6 +51,24 @@ def check_case(case):
     for name in ("already_refunded", "identity_verified", "customer_confirmed"):
         if type(state.get(name)) is not bool:
             invalid(f"{name} must be a boolean")
+    verified = state["identity_verified"]
+    confirmed = state["customer_confirmed"]
+    refunded = state["already_refunded"]
+    refundable = status == "delivered" and days <= 30 and not refunded
+    if verified == (reason == "identity_unverified"):
+        invalid("identity verification does not agree with the reason")
+    if reason == "eligible_refund" and not (refundable and confirmed):
+        invalid("expected refund requires a confirmed, unrefunded delivery within 30 days")
+    if reason == "eligible_cancellation" and not (status == "processing" and confirmed):
+        invalid("expected cancellation requires a confirmed processing order")
+    if reason == "confirmation_required" and (confirmed or not (refundable or status == "processing")):
+        invalid("confirmation is only requested for an eligible, unconfirmed action")
+    if reason == "outside_refund_window" and not (status == "delivered" and days > 30):
+        invalid("expired refund requires delivery more than 30 days ago")
+    if reason == "already_refunded" and not refunded:
+        invalid("already refunded reason requires an earlier refund")
+    if reason == "order_shipped" and status != "shipped":
+        invalid("shipped-order reason requires a shipped order")
     for name, value in (("amount_paid", state.get("amount_paid")), ("refund_amount", expected.get("refund_amount"))):
         try:
             valid = type(value) in (int, float) and math.isfinite(value) and value >= 0

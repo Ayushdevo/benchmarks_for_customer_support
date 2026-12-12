@@ -47,3 +47,17 @@ class BenchmarkTests(unittest.TestCase):
         self.assertGreater(summary["cases"], 10)
         self.assertEqual(summary["cases"], sum(summary["actions"].values()))
         self.assertEqual(summary["cases"], sum(summary["reasons"].values()))
+
+    def test_refund_label_must_agree_with_state_even_if_action_and_tool_match(self):
+        case = json.loads((CASES / "discounted-purchase.json").read_text())
+        for key, bad, message in (
+            ("identity_verified", False, "identity verification"),
+            ("customer_confirmed", False, "expected refund"),
+            ("days_since_delivery", 31, "expected refund"),
+            ("already_refunded", True, "expected refund"),
+        ):
+            with self.subTest(key=key):
+                broken = copy.deepcopy(case)
+                broken["state"][key] = bad
+                with self.assertRaisesRegex(ValueError, message):
+                    check_case(broken)
