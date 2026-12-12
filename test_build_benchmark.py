@@ -96,3 +96,20 @@ class BenchmarkTests(unittest.TestCase):
         case["expected"]["unexpected_field"] = 12
         with self.assertRaisesRegex(ValueError, "five scored decision fields"):
             check_case(case)
+
+    def test_export_preserves_comments_and_code_sharing_the_assignment_line(self):
+        import ast
+        from unittest.mock import patch
+
+        source = 'title = "résumé"; CASES = []; keep = 3 # preserve me\n'
+        case = json.loads((CASES / "discounted-purchase.json").read_text())
+        cell = {"source": []}
+        tree = ast.parse(source)
+        with patch("build_benchmark.checked_inputs", return_value=({"cells": [cell]}, cell, source, tree.body[1], [case])):
+            exported = build()
+        rendered = "".join(exported["cells"][0]["source"])
+        self.assertIn('title = "résumé"; CASES = json.loads(', rendered)
+        self.assertIn('; keep = 3 # preserve me', rendered)
+        namespace = {"json": json}
+        exec(rendered, namespace)
+        self.assertEqual(namespace["CASES"], [case])

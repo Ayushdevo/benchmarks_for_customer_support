@@ -136,11 +136,15 @@ def checked_inputs():
 
 def build():
     notebook, cell, source, node, cases = checked_inputs()
-    # Embed the data so the exported notebook can run independently on Kaggle.
-    lines = source.splitlines(keepends=True)
+    # Replace just the value expression, preserving neighboring statements and comments.
+    lines = source.encode("utf-8").splitlines(keepends=True)
+    value = node.value
+    start = sum(map(len, lines[:value.lineno - 1])) + value.col_offset
+    stop = sum(map(len, lines[:value.end_lineno - 1])) + value.end_col_offset
     payload = json.dumps(cases, ensure_ascii=False)
-    lines[node.lineno - 1 : node.end_lineno] = [f"CASES = json.loads({payload!r})\n"]
-    cell["source"] = "".join(lines).splitlines(keepends=True)
+    raw_source = b"".join(lines)
+    body = raw_source[:start] + f"json.loads({payload!r})".encode("utf-8") + raw_source[stop:]
+    cell["source"] = body.decode("utf-8").splitlines(keepends=True)
     return notebook
 
 
