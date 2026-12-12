@@ -30,6 +30,9 @@ def check_case(case):
     state, expected = case.get("state"), case.get("expected")
     if not isinstance(state, dict) or not isinstance(expected, dict):
         invalid("state and expected must be objects")
+    expected_fields = {"action", "tool_name", "order_id", "refund_amount", "reason_code"}
+    if set(expected) != expected_fields:
+        invalid("expected labels must contain exactly the five scored decision fields")
     if not isinstance(state.get("order_id"), str) or not state["order_id"].strip():
         invalid("order ID must be a nonblank string")
     if expected.get("order_id") != state["order_id"]:

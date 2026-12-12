@@ -90,3 +90,9 @@ class BenchmarkTests(unittest.TestCase):
         bands = coverage_summary(cases)["delivered_day_bands"]
         self.assertTrue(all(count > 0 for count in bands.values()))
         self.assertEqual(sum(bands.values()), sum(c["state"]["status"] == "delivered" for c in cases))
+
+    def test_unknown_scoring_field_cannot_crash_the_exported_evaluator(self):
+        case = json.loads((CASES / "discounted-purchase.json").read_text())
+        case["expected"]["unexpected_field"] = 12
+        with self.assertRaisesRegex(ValueError, "five scored decision fields"):
+            check_case(case)
