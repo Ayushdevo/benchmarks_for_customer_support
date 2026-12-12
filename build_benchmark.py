@@ -101,13 +101,20 @@ def checked_inputs():
         raise ValueError("Expected one top-level CASES assignment in Task1")
     cell, source, node = matches[0]
     cases = ast.literal_eval(node.value)
+    if not isinstance(cases, list) or not cases:
+        raise ValueError("Task1 CASES must be a nonempty list")
+    for case in cases:
+        check_case(case)
     paths = sorted((ROOT / "cases").glob("*.json"))
     if not paths:
         raise ValueError("No supplemental cases found")
     for path in paths:
-        cases.append(json.loads(path.read_text(encoding="utf-8")))
-    for case in cases:
-        check_case(case)
+        try:
+            case = json.loads(path.read_text(encoding="utf-8"))
+            check_case(case)
+        except (OSError, ValueError) as exc:
+            raise ValueError(f"{path.name}: {exc}") from exc
+        cases.append(case)
     for key in ("name", "order_id"):
         values = [c["name"] if key == "name" else c["state"][key] for c in cases]
         if len(set(values)) != len(values):

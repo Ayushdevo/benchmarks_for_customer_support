@@ -61,3 +61,17 @@ class BenchmarkTests(unittest.TestCase):
                 broken["state"][key] = bad
                 with self.assertRaisesRegex(ValueError, message):
                     check_case(broken)
+
+    def test_bad_supplemental_json_identifies_the_fixture_file(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        from build_benchmark import checked_inputs
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "Task1").write_bytes((CASES.parent / "Task1").read_bytes())
+            (root / "cases").mkdir()
+            (root / "cases" / "bad-fixture.json").write_text("{oops", encoding="utf-8")
+            with patch("build_benchmark.ROOT", root):
+                with self.assertRaisesRegex(ValueError, "bad-fixture.json"):
+                    checked_inputs()
