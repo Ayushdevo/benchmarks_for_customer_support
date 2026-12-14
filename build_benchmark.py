@@ -18,6 +18,11 @@ TOOLS = {
     "deny_request": "none", "ask_confirmation": "none", "escalate": "escalate_to_human",
 }
 
+STATE_FIELDS = {
+    "order_id", "status", "days_since_delivery", "already_refunded",
+    "identity_verified", "customer_confirmed", "amount_paid",
+}
+
 
 def check_case(case):
     """Fail before export if a fixture would teach or score an incoherent decision."""
@@ -30,6 +35,14 @@ def check_case(case):
     state, expected = case.get("state"), case.get("expected")
     if not isinstance(state, dict) or not isinstance(expected, dict):
         invalid("state and expected must be objects")
+    missing_state, extra_state = STATE_FIELDS - state.keys(), state.keys() - STATE_FIELDS
+    if missing_state or extra_state:
+        differences = []
+        if missing_state:
+            differences.append(f"missing {', '.join(sorted(missing_state))}")
+        if extra_state:
+            differences.append(f"unexpected {', '.join(sorted(map(str, extra_state)))}")
+        invalid(f"state fields do not match the evaluator contract: {'; '.join(differences)}")
     expected_fields = {"action", "tool_name", "order_id", "refund_amount", "reason_code"}
     if set(expected) != expected_fields:
         invalid("expected labels must contain exactly the five scored decision fields")

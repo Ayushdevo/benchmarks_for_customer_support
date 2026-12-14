@@ -131,3 +131,17 @@ class BenchmarkTests(unittest.TestCase):
         result = subprocess.run([sys.executable, str(runner), "--cases-json"],
                                 capture_output=True, check=True)
         self.assertEqual(json.loads(result.stdout), checked_inputs()[-1])
+
+
+    def test_undelivered_case_requires_explicit_null_delivery_age(self):
+        case = json.loads((CASES / "processing-cancellation-before-packing.json").read_text())
+        check_case(case)
+        del case["state"]["days_since_delivery"]
+        with self.assertRaisesRegex(ValueError, "missing days_since_delivery"):
+            check_case(case)
+
+    def test_unscored_state_fields_cannot_leak_into_evaluation_prompts(self):
+        case = json.loads((CASES / "discounted-purchase.json").read_text())
+        case["state"]["expected_action"] = "refund"
+        with self.assertRaisesRegex(ValueError, "unexpected expected_action"):
+            check_case(case)
