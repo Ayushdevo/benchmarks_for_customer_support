@@ -125,6 +125,20 @@ def checked_inputs():
     if len(matches) != 1:
         raise ValueError("Expected one top-level CASES assignment in Task1")
     cell, source, node = matches[0]
+    # Python dictionary literals also silently overwrite duplicate keys;
+    # validate the original fixture AST before evaluating it.
+    for mapping in (child for child in ast.walk(node.value) if isinstance(child, ast.Dict)):
+        seen = set()
+        for key_node in mapping.keys:
+            if key_node is None:
+                raise ValueError("Task1 CASES cannot use dictionary unpacking")
+            key = ast.literal_eval(key_node)
+            try:
+                if key in seen:
+                    raise ValueError(f"Duplicate Task1 CASES field: {key}")
+                seen.add(key)
+            except TypeError as exc:
+                raise ValueError("Task1 CASES dictionary keys must be hashable") from exc
     cases = ast.literal_eval(node.value)
     if not isinstance(cases, list) or not cases:
         raise ValueError("Task1 CASES must be a nonempty list")
@@ -206,3 +220,4 @@ if __name__ == "__main__":
     with output.open("x", encoding="utf-8") as stream:
         json.dump(notebook, stream, ensure_ascii=False, indent=1)
         stream.write("\n")
+
