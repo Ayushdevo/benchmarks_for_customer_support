@@ -76,6 +76,8 @@ def check_case(case):
     verified = state["identity_verified"]
     confirmed = state["customer_confirmed"]
     refunded = state["already_refunded"]
+    if refunded and status != "delivered":
+        invalid("a previously refunded order must have been delivered")
     refundable = status == "delivered" and days <= 30 and not refunded
     if verified == (reason == "identity_unverified"):
         invalid("identity verification does not agree with the reason")
