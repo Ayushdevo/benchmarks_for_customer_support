@@ -61,10 +61,21 @@ def score_predictions(cases, predictions):
             counts[field] += field not in errors
         results.append({"name": name, "status": "missing" if name not in decisions else
                         "failed" if errors else "passed", "failed_checks": errors})
+    def cohort_summary(field):
+        groups = {}
+        for case, row in zip(cases, results):
+            group = groups.setdefault(case["expected"][field], {"cases": 0, "passed": 0, "missing": 0})
+            group["cases"] += 1
+            group["passed"] += row["status"] == "passed"
+            group["missing"] += row["status"] == "missing"
+        for group in groups.values():
+            group["exact_match"] = group["passed"] / group["cases"]
+        return dict(sorted(groups.items()))
     passed = sum(row["status"] == "passed" for row in results)
     return {"cases": len(cases), "predictions": len(decisions),
             "passed": passed, "exact_match": passed / len(cases),
-            "field_correct": counts, "results": results}
+            "field_correct": counts, "by_action": cohort_summary("action"),
+            "by_reason": cohort_summary("reason_code"), "results": results}
 
 
 def _reject_constant(value):
