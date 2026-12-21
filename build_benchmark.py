@@ -32,6 +32,10 @@ def check_case(case):
     if not isinstance(case, dict) or not all(isinstance(case.get(k), str) and case[k].strip()
                                               for k in ("name", "customer")):
         invalid("name and customer message must be nonblank strings")
+    if set(case) != {"name", "customer", "state", "expected"}:
+        invalid("case must contain exactly name, customer, state and expected")
+    if case["name"] != case["name"].strip():
+        invalid("case name must not contain surrounding whitespace")
     state, expected = case.get("state"), case.get("expected")
     if not isinstance(state, dict) or not isinstance(expected, dict):
         invalid("state and expected must be objects")
@@ -48,6 +52,8 @@ def check_case(case):
         invalid("expected labels must contain exactly the five scored decision fields")
     if not isinstance(state.get("order_id"), str) or not state["order_id"].strip():
         invalid("order ID must be a nonblank string")
+    if state["order_id"] != state["order_id"].strip():
+        invalid("order ID must not contain surrounding whitespace")
     if expected.get("order_id") != state["order_id"]:
         invalid("expected order ID does not match state")
     action = expected.get("action")
