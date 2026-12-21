@@ -78,6 +78,28 @@ def score_predictions(cases, predictions):
             "by_reason": cohort_summary("reason_code"), "results": results}
 
 
+def compare_predictions(cases, baseline, candidate):
+    """Compare exact match on identical fixtures; missing predictions count as failures."""
+    old = score_predictions(cases, baseline)
+    new = score_predictions(cases, candidate)
+    improved, regressed = [], []
+    both_pass, both_fail = 0, 0
+    for previous, current in zip(old["results"], new["results"]):
+        a, b = previous["status"] == "passed", current["status"] == "passed"
+        if a and b:
+            both_pass += 1
+        elif not a and not b:
+            both_fail += 1
+        elif b:
+            improved.append(current["name"])
+        else:
+            regressed.append(current["name"])
+    return {"cases": len(cases), "baseline_exact_match": old["exact_match"],
+            "candidate_exact_match": new["exact_match"],
+            "both_pass": both_pass, "both_fail": both_fail,
+            "improved": improved, "regressed": regressed}
+
+
 def _reject_constant(value):
     raise ValueError(f"Non-finite JSON constant: {value}")
 
@@ -85,12 +107,17 @@ def _reject_constant(value):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("predictions", type=Path)
+    parser.add_argument("--baseline", type=Path, help="Compare against an earlier prediction file")
     args = parser.parse_args(argv)
     try:
-        predictions = json.loads(args.predictions.read_text(encoding="utf-8"),
-                                 object_pairs_hook=unique_json_fields,
-                                 parse_constant=_reject_constant)
-        report = score_predictions(checked_inputs()[-1], predictions)
+        def read_predictions(path):
+            return json.loads(path.read_text(encoding="utf-8"),
+                              object_pairs_hook=unique_json_fields, parse_constant=_reject_constant)
+        predictions = read_predictions(args.predictions)
+        cases = checked_inputs()[-1]
+        report = score_predictions(cases, predictions)
+        if args.baseline:
+            report["comparison"] = compare_predictions(cases, read_predictions(args.baseline), predictions)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))

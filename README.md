@@ -15,3 +15,5 @@ Run `python build_benchmark.py --cases-json > cases.json` to feed the same valid
 Save predictions as a JSON list of objects with `name` (matching the fixture name) and `decision` (the model's structured response containing action, tool_name, order_id, refund_amount, reason_code and message). Run `python score_predictions.py predictions.json`. Missing predictions are counted as failures, and a case passes only if all decision fields match and the message is nonblank. This offline check does not assess response fluency, actual tool execution, or model quality on real customer data.
 
 The report includes exact-match counts and denominators grouped by expected action and reason.
+
+To compare a candidate with a baseline on identical cases, run `python score_predictions.py predictions.json --baseline baseline.json`. The report lists improved and regressed cases even when overall exact-match accuracy is unchanged.
