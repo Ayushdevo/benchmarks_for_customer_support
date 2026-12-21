@@ -192,6 +192,16 @@ def coverage_summary(cases):
     )
     return {
         "cases": len(cases),
+        "order_status": {
+            status: sum(c["state"]["status"] == status for c in cases)
+            for status in ("delivered", "processing", "shipped")
+        },
+        "identity_consent": {
+            f"{'verified' if verified else 'unverified'}_{'confirmed' if confirmed else 'unconfirmed'}":
+                sum(c["state"]["identity_verified"] == verified and
+                    c["state"]["customer_confirmed"] == confirmed for c in cases)
+            for verified in (True, False) for confirmed in (True, False)
+        },
         "delivered_day_bands": {
             band: delivered_days[band] for band in ("day_0", "days_1_to_29", "day_30", "past_window")
         },
