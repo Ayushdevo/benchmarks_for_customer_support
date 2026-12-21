@@ -9,3 +9,7 @@ Run `python -m unittest -v` for the local exporter and fixture checks.
 The `--check` report also shows coverage of the refund window boundaries: delivery day, days 1–29, day 30, and expired deliveries. It also reports identity-verification and missing-confirmation coverage.
 
 Run `python build_benchmark.py --cases-json > cases.json` to feed the same validated cases to a separate local evaluator without generating or running a notebook.
+
+## Score saved model decisions
+
+Save predictions as a JSON list of objects with `name` (matching the fixture name) and `decision` (the model's structured response containing action, tool_name, order_id, refund_amount, reason_code and message). Run `python score_predictions.py predictions.json`. Missing predictions are counted as failures, and a case passes only if all decision fields match and the message is nonblank. This offline check does not assess response fluency, actual tool execution, or model quality on real customer data.

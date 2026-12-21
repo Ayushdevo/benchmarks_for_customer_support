@@ -1,0 +1,90 @@
+'''Score saved support decisions locally without calling a model or a tool.'''
+import argparse
+import json
+import math
+from pathlib import Path
+
+from build_benchmark import checked_inputs, check_case, unique_json_fields
+
+FIELDS = ("action", "tool_name", "order_id", "refund_amount", "reason_code", "message")
+
+
+def _finite_number(value):
+    try:
+        return type(value) in (int, float) and math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def score_predictions(cases, predictions):
+    '''Predictions are a list of {name, decision}; missing decisions fail all checks.'''
+    if not isinstance(cases, list) or not cases:
+        raise ValueError("Expected a nonempty fixture list")
+    for case in cases:
+        check_case(case)
+    names = {case["name"] for case in cases}
+    if len(names) != len(cases):
+        raise ValueError("Duplicate fixture names")
+    if not isinstance(predictions, list):
+        raise ValueError("Predictions must be a JSON list")
+    decisions = {}
+    for item in predictions:
+        if (not isinstance(item, dict) or set(item) != {"name", "decision"}
+                or not isinstance(item["name"], str)):
+            raise ValueError("Prediction records must contain name and decision")
+        name = item["name"]
+        if name not in names:
+            raise ValueError(f"Unknown fixture: {name}")
+        if name in decisions:
+            raise ValueError(f"Duplicate prediction: {name}")
+        decisions[name] = item["decision"]
+
+    counts = dict.fromkeys(FIELDS, 0)
+    results = []
+    for case in cases:
+        name = case["name"]
+        decision = decisions.get(name)
+        errors = []
+        if not isinstance(decision, dict):
+            errors = list(FIELDS)
+        else:
+            for field, expected in case["expected"].items():
+                actual = decision.get(field)
+                valid = (_finite_number(actual) if field == "refund_amount" else isinstance(actual, str))
+                if not valid or actual != expected:
+                    errors.append(field)
+            if not isinstance(decision.get("message"), str) or not decision["message"].strip():
+                errors.append("message")
+            if set(decision) - set(FIELDS):
+                errors.append("unexpected_fields")
+        for field in FIELDS:
+            counts[field] += field not in errors
+        results.append({"name": name, "status": "missing" if name not in decisions else
+                        "failed" if errors else "passed", "failed_checks": errors})
+    passed = sum(row["status"] == "passed" for row in results)
+    return {"cases": len(cases), "predictions": len(decisions),
+            "passed": passed, "exact_match": passed / len(cases),
+            "field_correct": counts, "results": results}
+
+
+def _reject_constant(value):
+    raise ValueError(f"Non-finite JSON constant: {value}")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("predictions", type=Path)
+    args = parser.parse_args(argv)
+    try:
+        predictions = json.loads(args.predictions.read_text(encoding="utf-8"),
+                                 object_pairs_hook=unique_json_fields,
+                                 parse_constant=_reject_constant)
+        report = score_predictions(checked_inputs()[-1], predictions)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+    print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
