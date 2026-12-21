@@ -213,6 +213,21 @@ def coverage_summary(cases):
     }
 
 
+def write_notebook(output, notebook):
+    """Create a new notebook without replacing an existing one or retaining a partial file."""
+    payload = json.dumps(notebook, ensure_ascii=False, indent=1, allow_nan=False) + "\n"
+    payload.encode("utf-8")
+    created = False
+    try:
+        with output.open("x", encoding="utf-8") as stream:
+            created = True
+            stream.write(payload)
+    except OSError:
+        if created:
+            output.unlink(missing_ok=True)
+        raise
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, nargs="?", help="New .ipynb file to create")
@@ -235,7 +250,5 @@ if __name__ == "__main__":
     if output.suffix != ".ipynb":
         parser.error("Output must have the .ipynb extension")
     notebook = build()
-    with output.open("x", encoding="utf-8") as stream:
-        json.dump(notebook, stream, ensure_ascii=False, indent=1)
-        stream.write("\n")
+    write_notebook(output, notebook)
 
