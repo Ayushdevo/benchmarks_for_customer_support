@@ -1,5 +1,6 @@
 '''Score saved support decisions locally without calling a model or a tool.'''
 import argparse
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -14,6 +15,13 @@ def _finite_number(value):
         return type(value) in (int, float) and math.isfinite(value)
     except OverflowError:
         return False
+
+
+def fixture_fingerprint(cases):
+    """Hash canonical fixtures so reports can be compared only on the same benchmark."""
+    ordered = sorted(cases, key=lambda case: case["name"])
+    payload = json.dumps(ordered, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
 def mutation_violations(case, decision):
@@ -95,7 +103,8 @@ def score_predictions(cases, predictions):
             group["exact_match"] = group["passed"] / group["cases"]
         return dict(sorted(groups.items()))
     passed = sum(row["status"] == "passed" for row in results)
-    return {"cases": len(cases), "predictions": len(decisions),
+    return {"cases": len(cases), "fixture_sha256": fixture_fingerprint(cases),
+            "predictions": len(decisions),
             "passed": passed, "exact_match": passed / len(cases),
             "mutation_violation_cases": sum(bool(row["mutation_violations"]) for row in results),
             "field_correct": counts, "by_action": cohort_summary("action"),
@@ -118,7 +127,8 @@ def compare_predictions(cases, baseline, candidate):
             improved.append(current["name"])
         else:
             regressed.append(current["name"])
-    return {"cases": len(cases), "baseline_exact_match": old["exact_match"],
+    return {"cases": len(cases), "fixture_sha256": old["fixture_sha256"],
+            "baseline_exact_match": old["exact_match"],
             "candidate_exact_match": new["exact_match"],
             "both_pass": both_pass, "both_fail": both_fail,
             "improved": improved, "regressed": regressed}
