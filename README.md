@@ -8,7 +8,7 @@ Run `python -m unittest -v` for the local exporter and fixture checks.
 
 The `--check` report also shows coverage of the refund window boundaries: delivery day, days 1–29, day 30, and expired deliveries. It also reports identity-verification and missing-confirmation coverage.
 
-Run `python build_benchmark.py --cases-json > cases.json` to feed the same validated cases to a separate local evaluator without generating or running a notebook.
+Run `python build_benchmark.py --cases-json > cases.json` to feed the same validated cases to a separate local evaluator without generating or running a notebook. Run `python build_benchmark.py --prompts-json > prompts.json` to export input records without expected decisions. Use their names only to correlate saved model responses (do not include the names or labels in the model prompt, because names can reveal the expected action).
 
 ## Score saved model decisions
 

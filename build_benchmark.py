@@ -213,6 +213,12 @@ def coverage_summary(cases):
     }
 
 
+def prompt_inputs(cases):
+    """Model-facing fixtures without evaluation labels; names serve as correlation IDs."""
+    return [{"name": case["name"], "state": case["state"], "customer": case["customer"]}
+            for case in cases]
+
+
 def write_notebook(output, notebook):
     """Create a new notebook without replacing an existing one or retaining a partial file."""
     payload = json.dumps(notebook, ensure_ascii=False, indent=1, allow_nan=False) + "\n"
@@ -233,7 +239,13 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path, nargs="?", help="New .ipynb file to create")
     parser.add_argument("--check", action="store_true", help="Validate fixtures and print coverage without writing a notebook")
     parser.add_argument("--cases-json", action="store_true", help="Print the validated cases for external evaluators")
+    parser.add_argument("--prompts-json", action="store_true", help="Print model inputs without expected labels")
     args = parser.parse_args()
+    if args.prompts_json:
+        if args.cases_json or args.check or args.output is not None:
+            parser.error("--prompts-json is an alternative to cases, check or notebook output")
+        print(json.dumps(prompt_inputs(checked_inputs()[-1]), ensure_ascii=False, indent=2, allow_nan=False))
+        raise SystemExit(0)
     if args.cases_json:
         if args.check or args.output is not None:
             parser.error("--cases-json is an alternative to --check or notebook output")
