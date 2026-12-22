@@ -17,3 +17,5 @@ Save predictions as a JSON list of objects with `name` (matching the fixture nam
 The report includes exact-match counts and denominators grouped by expected action and reason. It separately flags proposed refunds or cancellations with an incorrect action, tool, order ID or amount. These are offline checks of model proposals, not executed transactions; missing and malformed decisions still fail exact-match scoring.
 
 To compare a candidate with a baseline on identical cases, run `python score_predictions.py predictions.json --baseline baseline.json`. The report lists improved and regressed cases even when overall exact-match accuracy is unchanged.
+
+For CI, add `--min-exact-match 0.9` to require at least 90% exact match, or `--baseline baseline.json --fail-on-regression` to reject any previously passing case that fails. A failed quality gate returns exit status 1 while still printing the JSON report.

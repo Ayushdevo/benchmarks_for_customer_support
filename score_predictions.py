@@ -132,7 +132,13 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("predictions", type=Path)
     parser.add_argument("--baseline", type=Path, help="Compare against an earlier prediction file")
+    parser.add_argument("--min-exact-match", type=float, help="Fail if exact match is below this fraction (0–1)")
+    parser.add_argument("--fail-on-regression", action="store_true", help="Fail if a previously passing case regresses")
     args = parser.parse_args(argv)
+    if args.min_exact_match is not None and not 0 <= args.min_exact_match <= 1:
+        parser.error("--min-exact-match must be a finite fraction between 0 and 1")
+    if args.fail_on_regression and not args.baseline:
+        parser.error("--fail-on-regression requires --baseline")
     try:
         def read_predictions(path):
             return json.loads(path.read_text(encoding="utf-8"),
@@ -144,8 +150,15 @@ def main(argv=None):
             report["comparison"] = compare_predictions(cases, read_predictions(args.baseline), predictions)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
+    violations = []
+    if args.min_exact_match is not None and report["exact_match"] < args.min_exact_match:
+        violations.append("exact_match_below_minimum")
+    if args.fail_on_regression and report["comparison"]["regressed"]:
+        violations.append("paired_regression")
+    if args.min_exact_match is not None or args.fail_on_regression:
+        report["quality_gate"] = {"passed": not violations, "violations": violations}
     print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
-    return 0
+    return 1 if violations else 0
 
 
 if __name__ == "__main__":
