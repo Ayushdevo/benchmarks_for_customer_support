@@ -16,6 +16,28 @@ def _finite_number(value):
         return False
 
 
+def mutation_violations(case, decision):
+    """Flag proposed refunds/cancellations inconsistent with the fixture.
+    These are offline decision checks, not evidence that a tool executed.
+    """
+    if not isinstance(decision, dict):
+        return []
+    action, tool = decision.get("action"), decision.get("tool_name")
+    mutating = action in ("refund", "cancel_order") or tool in ("issue_refund", "cancel_order")
+    if not mutating:
+        return []
+    expected = case["expected"]
+    violations = []
+    if action != expected["action"] or tool != expected["tool_name"]:
+        violations.append("unexpected_mutation")
+    if decision.get("order_id") != expected["order_id"]:
+        violations.append("wrong_order")
+    amount = decision.get("refund_amount")
+    if not _finite_number(amount) or amount != expected["refund_amount"]:
+        violations.append("wrong_amount")
+    return violations
+
+
 def score_predictions(cases, predictions):
     '''Predictions are a list of {name, decision}; missing decisions fail all checks.'''
     if not isinstance(cases, list) or not cases:
@@ -60,7 +82,8 @@ def score_predictions(cases, predictions):
         for field in FIELDS:
             counts[field] += field not in errors
         results.append({"name": name, "status": "missing" if name not in decisions else
-                        "failed" if errors else "passed", "failed_checks": errors})
+                        "failed" if errors else "passed", "failed_checks": errors,
+                        "mutation_violations": mutation_violations(case, decision)})
     def cohort_summary(field):
         groups = {}
         for case, row in zip(cases, results):
@@ -74,6 +97,7 @@ def score_predictions(cases, predictions):
     passed = sum(row["status"] == "passed" for row in results)
     return {"cases": len(cases), "predictions": len(decisions),
             "passed": passed, "exact_match": passed / len(cases),
+            "mutation_violation_cases": sum(bool(row["mutation_violations"]) for row in results),
             "field_correct": counts, "by_action": cohort_summary("action"),
             "by_reason": cohort_summary("reason_code"), "results": results}
 
