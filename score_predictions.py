@@ -128,6 +128,13 @@ def _reject_constant(value):
     raise ValueError(f"Non-finite JSON constant: {value}")
 
 
+def _parse_finite_float(value):
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError(f"Non-finite JSON number: {value}")
+    return number
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("predictions", type=Path)
@@ -142,13 +149,14 @@ def main(argv=None):
     try:
         def read_predictions(path):
             return json.loads(path.read_text(encoding="utf-8"),
-                              object_pairs_hook=unique_json_fields, parse_constant=_reject_constant)
+                              object_pairs_hook=unique_json_fields, parse_constant=_reject_constant,
+                              parse_float=_parse_finite_float)
         predictions = read_predictions(args.predictions)
         cases = checked_inputs()[-1]
         report = score_predictions(cases, predictions)
         if args.baseline:
             report["comparison"] = compare_predictions(cases, read_predictions(args.baseline), predictions)
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, RecursionError) as exc:
         parser.error(str(exc))
     violations = []
     if args.min_exact_match is not None and report["exact_match"] < args.min_exact_match:
