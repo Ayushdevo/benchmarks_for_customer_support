@@ -5,7 +5,7 @@ import json
 import math
 from pathlib import Path
 
-from build_benchmark import checked_inputs, check_case, unique_json_fields
+from build_benchmark import checked_inputs, check_case, unique_json_fields, TOOLS
 
 FIELDS = ("action", "tool_name", "order_id", "refund_amount", "reason_code", "message")
 
@@ -70,10 +70,15 @@ def score_predictions(cases, predictions):
         decisions[name] = item["decision"]
 
     counts = dict.fromkeys(FIELDS, 0)
+    action_confusion = {action: dict.fromkeys((*TOOLS, "missing", "invalid"), 0) for action in TOOLS}
     results = []
     for case in cases:
         name = case["name"]
         decision = decisions.get(name)
+        actual_action = decision.get("action") if isinstance(decision, dict) else None
+        category = ("missing" if name not in decisions else actual_action
+                    if isinstance(actual_action, str) and actual_action in TOOLS else "invalid")
+        action_confusion[case["expected"]["action"]][category] += 1
         errors = []
         if not isinstance(decision, dict):
             errors = list(FIELDS)
@@ -107,7 +112,7 @@ def score_predictions(cases, predictions):
             "predictions": len(decisions),
             "passed": passed, "exact_match": passed / len(cases),
             "mutation_violation_cases": sum(bool(row["mutation_violations"]) for row in results),
-            "field_correct": counts, "by_action": cohort_summary("action"),
+            "field_correct": counts, "action_confusion": action_confusion, "by_action": cohort_summary("action"),
             "by_reason": cohort_summary("reason_code"), "results": results}
 
 
