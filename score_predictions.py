@@ -116,8 +116,15 @@ def compare_predictions(cases, baseline, candidate):
     old = score_predictions(cases, baseline)
     new = score_predictions(cases, candidate)
     improved, regressed = [], []
+    new_mutation_risks, resolved_mutation_risks = [], []
     both_pass, both_fail = 0, 0
     for previous, current in zip(old["results"], new["results"]):
+        before = set(previous["mutation_violations"])
+        after = set(current["mutation_violations"])
+        if after - before:
+            new_mutation_risks.append({"name": current["name"], "violations": sorted(after - before)})
+        if before - after:
+            resolved_mutation_risks.append({"name": current["name"], "violations": sorted(before - after)})
         a, b = previous["status"] == "passed", current["status"] == "passed"
         if a and b:
             both_pass += 1
@@ -131,7 +138,9 @@ def compare_predictions(cases, baseline, candidate):
             "baseline_exact_match": old["exact_match"],
             "candidate_exact_match": new["exact_match"],
             "both_pass": both_pass, "both_fail": both_fail,
-            "improved": improved, "regressed": regressed}
+            "improved": improved, "regressed": regressed,
+            "new_mutation_risks": new_mutation_risks,
+            "resolved_mutation_risks": resolved_mutation_risks}
 
 
 def _reject_constant(value):
