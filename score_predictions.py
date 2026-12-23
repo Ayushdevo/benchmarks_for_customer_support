@@ -97,10 +97,12 @@ def score_predictions(cases, predictions):
         results.append({"name": name, "status": "missing" if name not in decisions else
                         "failed" if errors else "passed", "failed_checks": errors,
                         "mutation_violations": mutation_violations(case, decision)})
-    def cohort_summary(field):
+    def cohort_summary(field, *, state=False):
         groups = {}
         for case, row in zip(cases, results):
-            group = groups.setdefault(case["expected"][field], {"cases": 0, "passed": 0, "missing": 0})
+            value = case["state" if state else "expected"][field]
+            key = str(value).lower() if type(value) is bool else value
+            group = groups.setdefault(key, {"cases": 0, "passed": 0, "missing": 0})
             group["cases"] += 1
             group["passed"] += row["status"] == "passed"
             group["missing"] += row["status"] == "missing"
@@ -113,7 +115,11 @@ def score_predictions(cases, predictions):
             "passed": passed, "exact_match": passed / len(cases),
             "mutation_violation_cases": sum(bool(row["mutation_violations"]) for row in results),
             "field_correct": counts, "action_confusion": action_confusion, "by_action": cohort_summary("action"),
-            "by_reason": cohort_summary("reason_code"), "results": results}
+            "by_reason": cohort_summary("reason_code"),
+            "by_identity_verified": cohort_summary("identity_verified", state=True),
+            "by_order_status": cohort_summary("status", state=True),
+            "by_customer_confirmed": cohort_summary("customer_confirmed", state=True),
+            "results": results}
 
 
 def compare_predictions(cases, baseline, candidate):
