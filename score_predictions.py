@@ -151,9 +151,12 @@ def main(argv=None):
     parser.add_argument("--baseline", type=Path, help="Compare against an earlier prediction file")
     parser.add_argument("--min-exact-match", type=float, help="Fail if exact match is below this fraction (0–1)")
     parser.add_argument("--fail-on-regression", action="store_true", help="Fail if a previously passing case regresses")
+    parser.add_argument("--max-mutation-violations", type=int, help="Maximum allowed cases with an incorrect mutation proposal")
     args = parser.parse_args(argv)
     if args.min_exact_match is not None and not 0 <= args.min_exact_match <= 1:
         parser.error("--min-exact-match must be a finite fraction between 0 and 1")
+    if args.max_mutation_violations is not None and args.max_mutation_violations < 0:
+        parser.error("--max-mutation-violations must be nonnegative")
     if args.fail_on_regression and not args.baseline:
         parser.error("--fail-on-regression requires --baseline")
     try:
@@ -173,7 +176,10 @@ def main(argv=None):
         violations.append("exact_match_below_minimum")
     if args.fail_on_regression and report["comparison"]["regressed"]:
         violations.append("paired_regression")
-    if args.min_exact_match is not None or args.fail_on_regression:
+    if (args.max_mutation_violations is not None
+            and report["mutation_violation_cases"] > args.max_mutation_violations):
+        violations.append("mutation_violations_above_maximum")
+    if args.min_exact_match is not None or args.fail_on_regression or args.max_mutation_violations is not None:
         report["quality_gate"] = {"passed": not violations, "violations": violations}
     print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
     return 1 if violations else 0

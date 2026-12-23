@@ -18,4 +18,4 @@ The report includes an order-independent fixture SHA-256 fingerprint (compare ru
 
 To compare a candidate with a baseline on identical cases, run `python score_predictions.py predictions.json --baseline baseline.json`. The report lists improved and regressed cases even when overall exact-match accuracy is unchanged.
 
-For CI, add `--min-exact-match 0.9` to require at least 90% exact match, or `--baseline baseline.json --fail-on-regression` to reject any previously passing case that fails. A failed quality gate returns exit status 1 while still printing the JSON report.
+For CI, add `--min-exact-match 0.9` to require at least 90% exact match, or `--baseline baseline.json --fail-on-regression` to reject any previously passing case that fails. Use `--max-mutation-violations 0` to reject any incorrect refund or cancellation proposal, independently of aggregate exact match. A failed quality gate returns exit status 1 while still printing the JSON report.
