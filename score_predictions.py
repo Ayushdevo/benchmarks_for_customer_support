@@ -111,7 +111,7 @@ def score_predictions(cases, predictions):
         return dict(sorted(groups.items()))
     passed = sum(row["status"] == "passed" for row in results)
     return {"cases": len(cases), "fixture_sha256": fixture_fingerprint(cases),
-            "predictions": len(decisions),
+            "predictions": len(decisions), "prediction_coverage": len(decisions) / len(cases),
             "passed": passed, "exact_match": passed / len(cases),
             "mutation_violation_cases": sum(bool(row["mutation_violations"]) for row in results),
             "field_correct": counts, "action_confusion": action_confusion, "by_action": cohort_summary("action"),
@@ -170,6 +170,7 @@ def main(argv=None):
     parser.add_argument("predictions", type=Path)
     parser.add_argument("--baseline", type=Path, help="Compare against an earlier prediction file")
     parser.add_argument("--min-exact-match", type=float, help="Fail if exact match is below this fraction (0–1)")
+    parser.add_argument("--min-prediction-coverage", type=float, help="Fail if supplied prediction coverage is below this fraction (0–1)")
     parser.add_argument("--fail-on-regression", action="store_true", help="Fail if a previously passing case regresses")
     parser.add_argument("--fail-on-new-mutation-risk", action="store_true",
                         help="Fail for new mutation violations relative to the baseline")
@@ -177,6 +178,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.min_exact_match is not None and not 0 <= args.min_exact_match <= 1:
         parser.error("--min-exact-match must be a finite fraction between 0 and 1")
+    if args.min_prediction_coverage is not None and not 0 <= args.min_prediction_coverage <= 1:
+        parser.error("--min-prediction-coverage must be a finite fraction between 0 and 1")
     if args.max_mutation_violations is not None and args.max_mutation_violations < 0:
         parser.error("--max-mutation-violations must be nonnegative")
     if args.fail_on_regression and not args.baseline:
@@ -198,6 +201,8 @@ def main(argv=None):
     violations = []
     if args.min_exact_match is not None and report["exact_match"] < args.min_exact_match:
         violations.append("exact_match_below_minimum")
+    if args.min_prediction_coverage is not None and report["prediction_coverage"] < args.min_prediction_coverage:
+        violations.append("prediction_coverage_below_minimum")
     if args.fail_on_regression and report["comparison"]["regressed"]:
         violations.append("paired_regression")
     if args.fail_on_new_mutation_risk and report["comparison"]["new_mutation_risks"]:
@@ -206,7 +211,7 @@ def main(argv=None):
             and report["mutation_violation_cases"] > args.max_mutation_violations):
         violations.append("mutation_violations_above_maximum")
     if (args.min_exact_match is not None or args.fail_on_regression or args.fail_on_new_mutation_risk
-            or args.max_mutation_violations is not None):
+            or args.max_mutation_violations is not None or args.min_prediction_coverage is not None):
         report["quality_gate"] = {"passed": not violations, "violations": violations}
     print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
     return 1 if violations else 0

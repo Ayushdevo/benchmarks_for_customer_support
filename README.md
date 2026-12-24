@@ -19,3 +19,5 @@ The report includes an order-independent fixture SHA-256 fingerprint (compare ru
 To compare a candidate with a baseline on identical cases, run `python score_predictions.py predictions.json --baseline baseline.json`. The report lists improved and regressed cases even when overall exact-match accuracy is unchanged. It also separately identifies newly introduced or resolved mutation violations, including cases that fail exact match in both runs.
 
 For CI, add `--min-exact-match 0.9` to require at least 90% exact match, or `--baseline baseline.json --fail-on-regression` to reject any previously passing case that fails. Use `--max-mutation-violations 0` to reject any incorrect refund or cancellation proposal, independently of aggregate exact match. A failed quality gate returns exit status 1 while still printing the JSON report.
+
+Use `--min-prediction-coverage 1` to require a supplied prediction record for every fixture (invalid supplied decisions still fail exact match). Use `--baseline baseline.json --fail-on-new-mutation-risk` to reject newly introduced mutation violations even if the aggregate violation count is unchanged.
