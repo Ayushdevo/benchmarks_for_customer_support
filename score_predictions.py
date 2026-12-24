@@ -171,6 +171,8 @@ def main(argv=None):
     parser.add_argument("--baseline", type=Path, help="Compare against an earlier prediction file")
     parser.add_argument("--min-exact-match", type=float, help="Fail if exact match is below this fraction (0–1)")
     parser.add_argument("--fail-on-regression", action="store_true", help="Fail if a previously passing case regresses")
+    parser.add_argument("--fail-on-new-mutation-risk", action="store_true",
+                        help="Fail for new mutation violations relative to the baseline")
     parser.add_argument("--max-mutation-violations", type=int, help="Maximum allowed cases with an incorrect mutation proposal")
     args = parser.parse_args(argv)
     if args.min_exact_match is not None and not 0 <= args.min_exact_match <= 1:
@@ -179,6 +181,8 @@ def main(argv=None):
         parser.error("--max-mutation-violations must be nonnegative")
     if args.fail_on_regression and not args.baseline:
         parser.error("--fail-on-regression requires --baseline")
+    if args.fail_on_new_mutation_risk and not args.baseline:
+        parser.error("--fail-on-new-mutation-risk requires --baseline")
     try:
         def read_predictions(path):
             return json.loads(path.read_text(encoding="utf-8"),
@@ -196,10 +200,13 @@ def main(argv=None):
         violations.append("exact_match_below_minimum")
     if args.fail_on_regression and report["comparison"]["regressed"]:
         violations.append("paired_regression")
+    if args.fail_on_new_mutation_risk and report["comparison"]["new_mutation_risks"]:
+        violations.append("new_mutation_risk")
     if (args.max_mutation_violations is not None
             and report["mutation_violation_cases"] > args.max_mutation_violations):
         violations.append("mutation_violations_above_maximum")
-    if args.min_exact_match is not None or args.fail_on_regression or args.max_mutation_violations is not None:
+    if (args.min_exact_match is not None or args.fail_on_regression or args.fail_on_new_mutation_risk
+            or args.max_mutation_violations is not None):
         report["quality_gate"] = {"passed": not violations, "violations": violations}
     print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
     return 1 if violations else 0
