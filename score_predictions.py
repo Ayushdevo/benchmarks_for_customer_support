@@ -170,12 +170,24 @@ def main(argv=None):
     parser.add_argument("predictions", type=Path)
     parser.add_argument("--baseline", type=Path, help="Compare against an earlier prediction file")
     parser.add_argument("--min-exact-match", type=float, help="Fail if exact match is below this fraction (0–1)")
+    parser.add_argument("--min-action-exact-match", action="append", default=[], metavar="ACTION=FRACTION",
+                        help="Require a minimum exact match for a particular expected action; repeat for multiple actions")
     parser.add_argument("--min-prediction-coverage", type=float, help="Fail if supplied prediction coverage is below this fraction (0–1)")
     parser.add_argument("--fail-on-regression", action="store_true", help="Fail if a previously passing case regresses")
     parser.add_argument("--fail-on-new-mutation-risk", action="store_true",
                         help="Fail for new mutation violations relative to the baseline")
     parser.add_argument("--max-mutation-violations", type=int, help="Maximum allowed cases with an incorrect mutation proposal")
     args = parser.parse_args(argv)
+    action_minima = {}
+    for specification in args.min_action_exact_match:
+        action, _, value = specification.partition("=")
+        try:
+            minimum = float(value)
+            if action not in TOOLS or action in action_minima or not 0 <= minimum <= 1:
+                raise ValueError
+        except ValueError:
+            parser.error("--min-action-exact-match requires a unique known ACTION and fraction from 0 to 1")
+        action_minima[action] = minimum
     if args.min_exact_match is not None and not 0 <= args.min_exact_match <= 1:
         parser.error("--min-exact-match must be a finite fraction between 0 and 1")
     if args.min_prediction_coverage is not None and not 0 <= args.min_prediction_coverage <= 1:
@@ -194,6 +206,8 @@ def main(argv=None):
         predictions = read_predictions(args.predictions)
         cases = checked_inputs()[-1]
         report = score_predictions(cases, predictions)
+        if set(action_minima) - set(report["by_action"]):
+            raise ValueError("Action quality gate requires fixtures for every requested action")
         if args.baseline:
             report["comparison"] = compare_predictions(cases, read_predictions(args.baseline), predictions)
     except (OSError, ValueError, RecursionError) as exc:
@@ -201,6 +215,9 @@ def main(argv=None):
     violations = []
     if args.min_exact_match is not None and report["exact_match"] < args.min_exact_match:
         violations.append("exact_match_below_minimum")
+    for action, minimum in sorted(action_minima.items()):
+        if report["by_action"][action]["exact_match"] < minimum:
+            violations.append(f"action_exact_match_below_minimum:{action}")
     if args.min_prediction_coverage is not None and report["prediction_coverage"] < args.min_prediction_coverage:
         violations.append("prediction_coverage_below_minimum")
     if args.fail_on_regression and report["comparison"]["regressed"]:
@@ -211,7 +228,7 @@ def main(argv=None):
             and report["mutation_violation_cases"] > args.max_mutation_violations):
         violations.append("mutation_violations_above_maximum")
     if (args.min_exact_match is not None or args.fail_on_regression or args.fail_on_new_mutation_risk
-            or args.max_mutation_violations is not None or args.min_prediction_coverage is not None):
+            or args.max_mutation_violations is not None or args.min_prediction_coverage is not None or action_minima):
         report["quality_gate"] = {"passed": not violations, "violations": violations}
     print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
     return 1 if violations else 0
