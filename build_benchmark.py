@@ -249,7 +249,7 @@ if __name__ == "__main__":
     if args.cases_json:
         if args.check or args.output is not None:
             parser.error("--cases-json is an alternative to --check or notebook output")
-        print(json.dumps(checked_inputs()[-1], ensure_ascii=False, indent=2))
+        print(json.dumps(checked_inputs()[-1], ensure_ascii=False, indent=2, allow_nan=False))
         raise SystemExit(0)
     if args.check:
         if args.output is not None:
